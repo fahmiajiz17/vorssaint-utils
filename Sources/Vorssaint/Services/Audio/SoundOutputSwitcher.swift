@@ -49,7 +49,10 @@ final class SoundOutputSwitcher: ObservableObject {
     func switchToNextOutput() -> Bool {
         let ok = AppVolumeMixer.shared.switchToNextSoundOutput(in: selectedDeviceUIDs())
         lastSwitchFailed = !ok
-        if ok { AppVolumeMixer.shared.followSystemSoundsToOutput() }
+        if ok {
+            AppVolumeMixer.shared.followSystemSoundsToOutput()
+            announceCurrentOutput()
+        }
         return ok
     }
 

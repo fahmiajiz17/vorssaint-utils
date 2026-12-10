@@ -7,14 +7,14 @@ struct SystemSoundFollowToggle: View {
     @ObservedObject private var l10n = L10n.shared
     @AppStorage(DefaultsKey.soundOutputSwitcherSystemSoundsFollow) private var enabled = true
 
-    private var strings: SystemSoundFollowStrings { FeatureStrings.systemSoundFollow(l10n.language) }
+    private var strings: OutputSwitcherStrings { FeatureStrings.outputSwitcher(l10n.language) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
-            Toggle(strings.title, isOn: $enabled)
+            Toggle(strings.systemSoundsTitle, isOn: $enabled)
                 .toggleStyle(.checkbox)
                 .font(.system(size: 11, weight: .medium))
-            Text(strings.caption)
+            Text(strings.systemSoundsCaption)
                 .font(.system(size: 9.5))
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)

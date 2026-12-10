@@ -1049,6 +1049,7 @@ enum DefaultsKey {
     static let notchQuickAccessThird = "notchQuickAccessThird"
     static let notchVolume = "notchVolume"
     static let notchInputSource = "notchInputSource"
+    static let notchSoundOutput = "notchSoundOutput"
     static let notchLevelBelow = "notchLevelBelow" // the open island shows volume, brightness and keyboard light readings in a row along its bottom
     static let notchMicrophone = "notchMicrophone"
     static let notchBrightness = "notchBrightness"
@@ -1710,6 +1711,7 @@ enum Defaults {
         DefaultsKey.notchQuickAccessLayout: Data(),
         DefaultsKey.notchVolume: true,
         DefaultsKey.notchInputSource: true,
+        DefaultsKey.notchSoundOutput: true,
         DefaultsKey.notchLevelBelow: false,
         DefaultsKey.notchMicrophone: true,
         DefaultsKey.notchBrightness: true,

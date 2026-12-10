@@ -13,6 +13,7 @@ All notable changes to this project are documented here. The format follows
 - Volume mixer: monitors and TVs on HDMI or DisplayPort, and other outputs macOS cannot turn down, now follow the volume slider, the Dynamic Island, the volume keys and a slider under the monitor in Displays. Vorssaint lowers the sound itself, remembers the level per output, takes no audio driver, leaves the sound untouched at full volume and pauses while EQBase, eqMac, Boom 3D or SoundSource is running.
 - Displays: turn the built-in display off automatically while an external display is in use, including after a restart or wake. It comes back when the external display goes away, and turning it on by hand keeps it on until the displays change.
 - Sound output shortcut: system sounds now move to the new output along with everything else, as when choosing an output in macOS. Outputs picked in the volume mixer still keep the output and system sounds separate, and the shortcut option can be turned off.
+- Dynamic Island: a new Output switch activity shows the output the sound output shortcut moved to, with a symbol for this Mac, headphones, a display or a speaker. Click it to open the mixer, or turn it off under Activities.
 
 ### Changed
 - Swiping on the trackpad while the window switcher is open now moves the selection the way the fingers go, and up and down swipes no longer change it unless turned on.

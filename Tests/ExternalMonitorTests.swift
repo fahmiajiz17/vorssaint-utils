@@ -203,9 +203,10 @@ enum ExternalMonitorTests {
         suite.expect(target(output: nil, system: "speakers") == nil,
                      "an unknown output changes nothing")
         for language in AppLanguage.allCases {
-            let strings = FeatureStrings.systemSoundFollow(language)
-            suite.expect(!strings.title.isEmpty && !strings.caption.isEmpty,
-                         "the system sound option is translated (\(language.rawValue))")
+            let strings = FeatureStrings.outputSwitcher(language)
+            suite.expect([strings.systemSoundsTitle, strings.systemSoundsCaption,
+                          strings.islandActivity, strings.islandTitle].allSatisfy { !$0.isEmpty },
+                         "the output switcher options are translated (\(language.rawValue))")
         }
     }
 }
