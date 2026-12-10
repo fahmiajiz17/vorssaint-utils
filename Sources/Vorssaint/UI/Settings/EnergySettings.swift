@@ -323,6 +323,8 @@ struct EnergySettings: View {
                                                         strings: strings, compact: false)
                                     .padding(.leading, 38)
                             }
+                            SoftwareMonitorVolumeRow(display: display, compact: false)
+                                .padding(.leading, 38)
                         }
                     }
                 }
@@ -334,6 +336,7 @@ struct EnergySettings: View {
                 }
                 DisclosureGroup(isExpanded: $brightnessOptionsExpanded) {
                     VStack(alignment: .leading, spacing: 13) {
+                        BuiltInDisplayAutoOffToggle(settingsMode: true)
                         SettingsRow(symbol: "cursorarrow.rays", title: strings.keysToggle,
                                     caption: strings.keysCaption) {
                             Toggle(strings.keysToggle, isOn: $brightnessKeysEnabled)

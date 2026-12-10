@@ -23,6 +23,7 @@ enum MixerRenderContinuityTests {
 
     final class Renderer {
         let box = FloatBox(1)
+        let softwareOutputGain = FloatBox(1)
         let compensation = FloatBox(1)
         let release = FloatBox(BoostLimiter.release(sampleRate: 48_000))
         let ramp = TapLevelRamp()
@@ -84,8 +85,22 @@ enum MixerRenderContinuityTests {
         }
     }
 
+    private static func softwareOutputGainScalesRoutedApps(_ suite: TestSuite) {
+        let frames = 768
+        let source = Array(repeating: Float(0.4), count: frames * 2)
+        let renderer = Renderer(tapChannels: 2)
+        renderer.box.value = 0.5
+        renderer.softwareOutputGain.value = 0.25
+        let rendered = renderer.render(source, frames: frames, layout: [2])
+        let expected = Array(repeating: Float.zero, count: 256 * 2)
+            + Array(repeating: Float(0.4 * 0.5 * 0.25), count: (frames - 256) * 2)
+        suite.expect(zip(rendered, expected).allSatisfy { abs($0 - $1) < 0.00001 },
+                     "an app routed by the mixer to an output with a software volume follows that volume too")
+    }
+
     static func run(_ suite: TestSuite) {
         muteDuringSilentCallbacks(suite)
+        softwareOutputGainScalesRoutedApps(suite)
         for channels in [2, 8, 16, 32] {
             let frames = 768
             var source: [Float] = []

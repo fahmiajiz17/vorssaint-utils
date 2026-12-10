@@ -587,7 +587,8 @@ final class AppVolumeMixer: ObservableObject {
     /// Main thread. A physical key must not overtake an earlier HAL write or
     /// the native events that its completion still has to post.
     func prefersNativeOutputKey(_ key: PreciseVolumeMediaKey) -> Bool {
-        guard key != .play, !outputIsMonitorSpeakers, outputControlDeviceID != nil,
+        guard key != .play, !outputIsMonitorSpeakers, SoftwareOutputVolume.shared.output == nil,
+              outputControlDeviceID != nil,
               queuedOutputSteps.isEmpty, !outputStepReadInFlight,
               outputWriteInFlight == nil, pendingOutputAdjustment == nil else { return false }
         return (volumeStepsNeedNativeKeys && coreAudioOutputVolume != nil && key.rollerDirection != nil)
@@ -621,6 +622,11 @@ final class AppVolumeMixer: ObservableObject {
     func refreshMonitorOutput() {
         let next = BrightnessService.shared.monitorSpeakerOutput()
         if next != monitorOutput { monitorOutput = next }
+        SoftwareOutputVolume.shared.monitorSpeakersChanged()
+    }
+
+    func republishSoftwareOutput() {
+        republishSystemOutput()
     }
 
     /// The published pair shows the monitor's levels while it carries the sound
@@ -632,13 +638,16 @@ final class AppVolumeMixer: ObservableObject {
         if let monitor = monitorOutput {
             volume = monitor.volume
             muted = monitor.muted
+        } else if let software = SoftwareOutputVolume.shared.output {
+            volume = software.volume
+            muted = software.muted
         } else {
             volume = coreAudioOutputVolume
             muted = coreAudioOutputMuted
         }
         if systemOutputVolume != volume { systemOutputVolume = volume }
         if systemOutputMuted != muted { systemOutputMuted = muted }
-        let canToggle = monitorOutput?.canToggleMute ?? (muted != nil)
+        let canToggle = monitorOutput?.canToggleMute ?? (SoftwareOutputVolume.shared.output != nil || muted != nil)
         if canToggleOutputMute != canToggle { canToggleOutputMute = canToggle }
     }
 
@@ -652,6 +661,10 @@ final class AppVolumeMixer: ObservableObject {
             guard volume?.isFinite != false else { completion(false); return }
             BrightnessService.shared.requestSpeakers(.set(volume: volume, muted: muted),
                                                      target: monitor.target, completion: completion)
+            return
+        }
+        if SoftwareOutputVolume.shared.output != nil {
+            completion(SoftwareOutputVolume.shared.requestAdjustment(volume: volume, muted: muted))
             return
         }
         enqueueOutputAdjustment(volume: volume, muted: muted) { completion($0.handled) }
@@ -713,6 +726,10 @@ final class AppVolumeMixer: ObservableObject {
             }
             return
         }
+        if SoftwareOutputVolume.shared.output != nil {
+            completion(SoftwareOutputVolume.shared.requestStep(level) ? .applied : .fallback)
+            return
+        }
         enqueueOutputKey(OutputStep(level: level, completion: completion),
                          isAvailable: coreAudioOutputVolume != nil)
     }
@@ -726,6 +743,10 @@ final class AppVolumeMixer: ObservableObject {
             BrightnessService.shared.requestSpeakers(.toggleMute, target: monitor.target, requiresKeys: true) {
                 completion($0 ? .applied : .unconfirmed)
             }
+            return
+        }
+        if SoftwareOutputVolume.shared.output != nil {
+            completion(SoftwareOutputVolume.shared.requestMuteToggle() ? .applied : .fallback)
             return
         }
         enqueueOutputKey(OutputStep(level: nil, completion: completion),
@@ -1856,6 +1877,8 @@ final class AppVolumeMixer: ObservableObject {
         subscribeToOutputControls(of: device)
         volumeStepsNeedNativeKeys = nativeVolumeSteps
         applyOutputControls(volume: volume, muted: muted)
+        SoftwareOutputVolume.shared.noteOutputControls(deviceID: device, uid: currentOutputDeviceUID,
+                                                       hasHardwareVolume: volume != nil)
     }
 
     /// Runs on `halQueue`. Every CoreAudio read of a refresh happens here and
@@ -3711,6 +3734,7 @@ private final class TapGainEngine: GainEngine {
         }
 
         let box = gainBox
+        let softwareOutputGain = SoftwareOutputGain.box(forDeviceUID: outputDeviceUID)
         guard let sampleRate = Self.nominalSampleRate(of: aggregateID) else {
             stop()
             return nil
@@ -3769,7 +3793,7 @@ private final class TapGainEngine: GainEngine {
             // here on leaves the output written.
             let frames = MixerRender.render(source: inputBuffers[tapIndex],
                                             into: outputBuffers,
-                                            gain: gain,
+                                            gain: gain * softwareOutputGain.value,
                                             rampingFrom: appliedGain)
             // Draining delayed audio alone must not hide a stalled capture
             // from the engine's recovery check.
@@ -4149,5 +4173,19 @@ private final class AirPlayGainEngine: GainEngine {
         var rate: Double = 44_100
         _ = AppVolumeMixer.read(deviceID, kAudioDevicePropertyNominalSampleRate, &rate)
         return rate > 0 ? rate : 44_100
+    }
+}
+
+extension AppVolumeMixer {
+    func announceOutputControls() {
+        SoftwareOutputVolume.shared.noteOutputControls(deviceID: outputControlDeviceID, uid: currentOutputDeviceUID,
+                                                       hasHardwareVolume: coreAudioOutputVolume != nil)
+    }
+
+    var tappedProcessObjectsPublisher: AnyPublisher<Set<AudioObjectID>, Never> {
+        $engines
+            .map { Set($0.values.flatMap(\.tappedObjects)) }
+            .removeDuplicates()
+            .eraseToAnyPublisher()
     }
 }

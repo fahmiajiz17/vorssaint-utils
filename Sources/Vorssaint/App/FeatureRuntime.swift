@@ -314,6 +314,7 @@ final class FeatureRuntime: ObservableObject {
             PreciseVolumeRollerService.shared.syncWithPreferences()
             AppVolumeMixer.shared.syncWithPreferences()
             AudioInputDeviceManager.shared.syncWithPreferences()
+            SoftwareOutputVolume.shared.syncWithPreferences()
         },
         .soundOutputSwitcher: {
             AppVolumeMixer.shared.syncWithPreferences()
@@ -335,7 +336,10 @@ final class FeatureRuntime: ObservableObject {
             KeepAwakeManager.shared.syncWithFeatures()
             HotkeyManager.shared.syncWithPreferences()
         },
-        .brightness: { BrightnessService.shared.syncWithPreferences() },
+        .brightness: {
+            BrightnessService.shared.syncWithPreferences()
+            BuiltInDisplayAutoOffService.shared.syncWithPreferences()
+        },
         .extraBrightness: { ExtraBrightnessService.shared.syncWithPreferences() },
         .bluetoothSleep: { BluetoothSleepService.shared.syncWithPreferences() },
         .quickLauncher: { QuickLauncherService.shared.syncWithPreferences() },

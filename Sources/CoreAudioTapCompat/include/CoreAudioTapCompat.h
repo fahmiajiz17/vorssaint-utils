@@ -14,6 +14,7 @@ typedef NS_ENUM(NSInteger, VorssaintTapMode) {
     VorssaintTapModeStereoMixdown,
     VorssaintTapModeStereoGlobalExcluding,
     VorssaintTapModeDeviceStream,
+    VorssaintTapModeDeviceStreamExcluding,
 };
 
 // Early Sonoma lacks the Swift convenience initializers, even though the SDK
@@ -36,6 +37,11 @@ static inline CATapDescription * _Nullable VorssaintPrivateTapDescription(
             if (!deviceUID) return nil;
             description = [[tapClass alloc] initWithProcesses:processes andDeviceUID:deviceUID withStream:0];
             break;
+        case VorssaintTapModeDeviceStreamExcluding:
+            if (!deviceUID) return nil;
+            description = [[tapClass alloc] initWithProcesses:processes andDeviceUID:deviceUID withStream:0];
+            description.exclusive = YES;
+            break;
     }
 
     if (name) description.name = name;
@@ -56,6 +62,21 @@ static inline NSUUID * _Nullable VorssaintCreatePrivateTap(
     if (AudioHardwareCreateProcessTap(description, &tap) != noErr || tap == kAudioObjectUnknown) return nil;
     *tapID = tap;
     return uuid;
+}
+
+static inline BOOL VorssaintUpdatePrivateTapProcesses(AudioObjectID tapID, NSArray<NSNumber *> *processes)
+    NS_SWIFT_NAME(updatePrivateAudioTap(_:processes:))
+    API_AVAILABLE(macos(14.4)) {
+    AudioObjectPropertyAddress address = {
+        kAudioTapPropertyDescription, kAudioObjectPropertyScopeGlobal, kAudioObjectPropertyElementMain
+    };
+    CFTypeRef current = NULL;
+    UInt32 size = sizeof(current);
+    if (AudioObjectGetPropertyData(tapID, &address, 0, NULL, &size, &current) != noErr || !current) return NO;
+    CATapDescription *description = (__bridge_transfer CATapDescription *)current;
+    description.processes = processes;
+    CFTypeRef updated = (__bridge CFTypeRef)description;
+    return AudioObjectSetPropertyData(tapID, &address, 0, NULL, sizeof(updated), &updated) == noErr;
 }
 
 NS_ASSUME_NONNULL_END

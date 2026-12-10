@@ -43,6 +43,7 @@ final class PreciseVolumeRollerService: ObservableObject {
             && (UserDefaults.standard.bool(forKey: DefaultsKey.preciseVolumeRollerEnabled)
                 || (NotchSupport.routes(.volume) && NotchService.shared.acceptsSystemFeedback)))
             || (AppFeature.brightness.isAvailable && BrightnessService.shared.wantsMonitorVolumeKeys)
+            || SoftwareOutputVolume.shared.wantsVolumeKeys
         let wasDraining = drainingNativeKeys
         drainingNativeKeys = !wanted && nativeOutputKeysHeld.values.contains { $0 != .unchanged }
         if drainingNativeKeys && !wasDraining {
@@ -176,6 +177,10 @@ final class PreciseVolumeRollerService: ObservableObject {
 
     private func routeVolumeKey(_ nsEvent: NSEvent, event: CGEvent) -> Bool {
         if routeMonitorVolume(nsEvent, flags: event.flags) {
+            nativeOutputKeysHeld[Int32((nsEvent.data1 >> 16) & 0xffff)] = nil
+            return true
+        }
+        if SoftwareOutputVolume.shared.routeVolumeKey(nsEvent, flags: event.flags) {
             nativeOutputKeysHeld[Int32((nsEvent.data1 >> 16) & 0xffff)] = nil
             return true
         }

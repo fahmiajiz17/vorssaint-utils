@@ -105,6 +105,7 @@ struct BrightnessSection: View {
                         .buttonStyle(.link)
                     }
                     DisplayBrightnessShortcutControls()
+                    BuiltInDisplayAutoOffToggle()
                 }
                 .font(.system(size: 11.5, weight: .medium))
                 .toggleStyle(.checkbox)
@@ -147,6 +148,7 @@ struct BrightnessSection: View {
             if display.isActive, let audio = display.audio {
                 MonitorSpeakerVolumeRow(displayName: display.label, audio: audio, strings: strings, compact: true)
             }
+            SoftwareMonitorVolumeRow(display: display, compact: true)
         }
     }
 

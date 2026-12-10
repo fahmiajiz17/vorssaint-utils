@@ -205,6 +205,10 @@ enum DefaultsKey {
     static let mixerHeadphonesDisconnectVolumePercent = "mixerHeadphonesDisconnectVolumePercent"
     static let mixerHeadphonesDisconnectSilenceAllowed = "mixerHeadphonesDisconnectSilenceAllowed" // one-time: volumes below 10% were rewritten before silence became a choice
     static let preciseVolumeRollerEnabled = "preciseVolumeRollerEnabled"
+    static let softwareVolumeEnabled = "softwareVolumeEnabled"
+    static let softwareVolumeKeysEnabled = "softwareVolumeKeysEnabled"
+    static let softwareVolumeLevels = "softwareVolumeLevels"
+    static let softwareVolumeMutedOutputs = "softwareVolumeMutedOutputs"
     static let soundOutputSwitcherEnabled = "soundOutputSwitcherEnabled"
     static let soundOutputSwitcherShortcut = "soundOutputSwitcherShortcut"
     static let soundOutputSwitcherDeviceUIDs = "soundOutputSwitcherDeviceUIDs"
@@ -283,6 +287,7 @@ enum DefaultsKey {
     static let brightnessDDCWriteOnlyPaths = "brightnessDDCWriteOnlyPaths"
     static let displayVolumeEnabled = "displayVolumeEnabled" // speakers built into external monitors
     static let displayVolumeKeysEnabled = "displayVolumeKeysEnabled" // volume keys reach those speakers
+    static let builtInDisplayAutoOffEnabled = "builtInDisplayAutoOffEnabled"
     // Per-monitor connection paths whose display answered the audio controls
     // with no speakers behind them. Remembered for the same reason as the
     // write-only paths: two extra reads on a bus paced in tens of
@@ -1468,6 +1473,8 @@ enum Defaults {
         DefaultsKey.mixerHeadphonesDisconnectVolumePercent: defaultMixerHeadphonesDisconnectVolumePercent,
         DefaultsKey.mixerHeadphonesDisconnectSilenceAllowed: false,
         DefaultsKey.preciseVolumeRollerEnabled: false,
+        DefaultsKey.softwareVolumeEnabled: true,
+        DefaultsKey.softwareVolumeKeysEnabled: true,
         DefaultsKey.soundOutputSwitcherEnabled: false,
         DefaultsKey.soundOutputSwitcherShortcut: GlobalShortcut.soundOutputSwitcherDefault.storageValue,
         // The feature itself ships uninstalled. On first install both halves
@@ -1526,6 +1533,7 @@ enum Defaults {
         DefaultsKey.brightnessOSDEnabled: false,
         DefaultsKey.displayVolumeEnabled: false,
         DefaultsKey.displayVolumeKeysEnabled: false,
+        DefaultsKey.builtInDisplayAutoOffEnabled: false,
         DefaultsKey.ddcVolumeStep: MonitorVolumeKeySettings.defaultStepPercent,
         DefaultsKey.ddcVolumeMinimum: 0,
         DefaultsKey.ddcVolumeMaximum: 100,
