@@ -810,6 +810,7 @@ struct SoundOutputSwitcherControls: View {
                 if outputSwitcher.registrationFailed {
                     inputMessage(l10n.s.shortcutUnavailable, systemImage: "keyboard.badge.ellipsis")
                 }
+                SystemSoundFollowToggle()
                 if outputSwitcher.lastSwitchFailed {
                     inputMessage(l10n.s.soundOutputSwitcherNoAvailableSelection,
                                  systemImage: "speaker.badge.exclamationmark")

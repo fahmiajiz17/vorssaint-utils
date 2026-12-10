@@ -17,6 +17,7 @@ enum ExternalMonitorTests {
         autoOffRespectsPerson(suite)
         autoOffSafety(suite)
         strings(suite)
+        systemSoundFollow(suite)
     }
 
     private typealias Volume = SoftwareOutputVolumeSupport
@@ -182,6 +183,29 @@ enum ExternalMonitorTests {
             suite.expect(strings.softwareVolumePausedFormat.components(separatedBy: "%@").count == 3
                             && strings.softwareVolumePaused("EQBase").contains("EQBase"),
                          "the pause notice names the other app twice (\(language.rawValue))")
+        }
+    }
+
+    private static func systemSoundFollow(_ suite: TestSuite) {
+        let capable: Set<String> = ["speakers", "monitor"]
+        func target(_ enabled: Bool = true, output: String?, system: String?) -> String? {
+            SystemSoundFollowSupport.target(enabled: enabled, outputUID: output, systemSoundUID: system,
+                                            systemSoundCapableUIDs: capable)
+        }
+        suite.expect(target(output: "monitor", system: "speakers") == "monitor",
+                     "system sounds move to the output the shortcut selected")
+        suite.expect(target(false, output: "monitor", system: "speakers") == nil,
+                     "system sounds stay put when following is off")
+        suite.expect(target(output: "monitor", system: "monitor") == nil,
+                     "system sounds already on the new output are left alone")
+        suite.expect(target(output: "airplay", system: "speakers") == nil,
+                     "an output that cannot play system sounds keeps the current one")
+        suite.expect(target(output: nil, system: "speakers") == nil,
+                     "an unknown output changes nothing")
+        for language in AppLanguage.allCases {
+            let strings = FeatureStrings.systemSoundFollow(language)
+            suite.expect(!strings.title.isEmpty && !strings.caption.isEmpty,
+                         "the system sound option is translated (\(language.rawValue))")
         }
     }
 }

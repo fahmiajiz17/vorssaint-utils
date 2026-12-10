@@ -574,6 +574,8 @@ if (( TEST )); then
         Sources/Vorssaint/Services/Audio/SoftwareOutputVolumeSupport.swift
         Sources/Vorssaint/Services/Display/BuiltInDisplayAutoOffSupport.swift
         Sources/Vorssaint/Core/ExternalMonitorStrings.swift
+        Sources/Vorssaint/Services/Audio/SystemSoundFollowSupport.swift
+        Sources/Vorssaint/Core/SystemSoundFollowStrings.swift
         Sources/Vorssaint/Services/Trackpad/TrackpadGestureSupport.swift
         Sources/Vorssaint/Core/TrackpadGestureStrings.swift
         Sources/Vorssaint/Services/SuperKey/SuperKeyMappingGuard.swift
