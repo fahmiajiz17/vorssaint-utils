@@ -18,6 +18,7 @@ enum ExternalMonitorTests {
         autoOffSafety(suite)
         strings(suite)
         systemSoundFollow(suite)
+        overlayPlacement(suite)
     }
 
     private typealias Volume = SoftwareOutputVolumeSupport
@@ -208,5 +209,21 @@ enum ExternalMonitorTests {
                           strings.islandActivity, strings.islandTitle].allSatisfy { !$0.isEmpty },
                          "the output switcher options are translated (\(language.rawValue))")
         }
+    }
+
+    private static func overlayPlacement(_ suite: TestSuite) {
+        let size = CGSize(width: 196, height: 154)
+        let screen = CGRect(x: 0, y: 70, width: 1920, height: 1010)
+        let frame = BrightnessOSDPlacement.frame(size: size, visibleFrame: screen)
+        suite.expect(frame.midX == screen.midX, "the overlay stays centered across the screen")
+        suite.expect(frame.minY > screen.minY && frame.maxY < screen.midY,
+                     "the overlay rests low on the screen, above the Dock")
+        let secondary = CGRect(x: 1920, y: -200, width: 2560, height: 1415)
+        let placed = BrightnessOSDPlacement.frame(size: size, visibleFrame: secondary)
+        suite.expect(secondary.contains(placed) && placed.midX == secondary.midX,
+                     "the overlay lands on its own display wherever that display sits")
+        let tiny = CGRect(x: 0, y: 0, width: 300, height: 180)
+        suite.expect(tiny.contains(BrightnessOSDPlacement.frame(size: size, visibleFrame: tiny)),
+                     "a short screen still shows the whole overlay")
     }
 }

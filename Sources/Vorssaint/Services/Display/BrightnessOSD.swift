@@ -48,10 +48,7 @@ enum BrightnessOSD {
         }
         host.view.layoutSubtreeIfNeeded()
         let size = host.view.fittingSize
-        panel.setFrame(NSRect(x: screen.frame.midX - size.width / 2,
-                              y: screen.frame.midY - size.height / 2,
-                              width: size.width, height: size.height),
-                       display: true)
+        panel.setFrame(BrightnessOSDPlacement.frame(size: size, visibleFrame: screen.visibleFrame), display: true)
 
         generation += 1
         if !panel.isVisible {

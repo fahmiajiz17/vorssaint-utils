@@ -16,6 +16,7 @@ All notable changes to this project are documented here. The format follows
 - Dynamic Island: a new Output switch activity shows the output the sound output shortcut moved to, with a symbol for this Mac, headphones, a display or a speaker. Click it to open the mixer, or turn it off under Activities.
 
 ### Changed
+- The brightness and volume overlay shown without the Dynamic Island now rests low on the screen, above the Dock, instead of in the middle.
 - Swiping on the trackpad while the window switcher is open now moves the selection the way the fingers go, and up and down swipes no longer change it unless turned on.
 
 ### Fixed

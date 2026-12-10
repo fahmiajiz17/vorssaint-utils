@@ -573,6 +573,7 @@ if (( TEST )); then
         Sources/Vorssaint/Core/TrackpadEdgeStrings.swift
         Sources/Vorssaint/Services/Audio/SoftwareOutputVolumeSupport.swift
         Sources/Vorssaint/Services/Display/BuiltInDisplayAutoOffSupport.swift
+        Sources/Vorssaint/Services/Display/BrightnessOSDPlacement.swift
         Sources/Vorssaint/Core/ExternalMonitorStrings.swift
         Sources/Vorssaint/Services/Audio/SystemSoundFollowSupport.swift
         Sources/Vorssaint/Core/OutputSwitcherStrings.swift
